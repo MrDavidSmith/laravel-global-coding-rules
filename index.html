@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laravel 13 Backend Coding Standards</title>
+<style>
+  :root{
+    --bg:#ffffff; --surface:#f7f7f8; --surface-2:#eef0f2; --ink:#16181d; --muted:#5c626e;
+    --line:#dfe2e7; --brand:#e3342f; --ok:#1d7a4d; --warn:#9a6400; --bad:#b3261e;
+    --ok-bg:#e6f4ec; --warn-bg:#fdf3e0; --bad-bg:#fbe9e7; --code:#f2f3f5; --info-bg:#e8f0fb; --info:#1f5fb4;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111317; --surface:#181b21; --surface-2:#20242c; --ink:#e7e9ee; --muted:#9aa2b1;
+      --line:#2c313a; --brand:#ff6b5a; --ok:#5cd39a; --warn:#e6b45c; --bad:#ff8a80;
+      --ok-bg:#14291f; --warn-bg:#2b2314; --bad-bg:#2c1815; --code:#1c2027; --info-bg:#14202f; --info:#7fb2f0;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  a{color:var(--brand); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .shell{display:grid; grid-template-columns:266px minmax(0,1fr); max-width:1320px; margin:0 auto; gap:34px; padding:0 24px}
+  nav.toc{position:sticky; top:0; align-self:start; max-height:100vh; overflow-y:auto; padding:32px 0 48px; border-right:1px solid var(--line)}
+  nav.toc h4{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 10px}
+  nav.toc ol{list-style:none; margin:0; padding:0; counter-reset:s}
+  nav.toc li{counter-increment:s; margin:0}
+  nav.toc a{display:block; padding:5px 12px 5px 0; font-size:13.5px; color:var(--muted)}
+  nav.toc a:hover{color:var(--ink); text-decoration:none}
+  nav.toc a::before{content:counter(s) ". "; color:var(--brand); font-weight:600}
+  main{padding:40px 0 120px; min-width:0}
+  header.title{border-bottom:3px solid var(--brand); padding-bottom:20px; margin-bottom:14px}
+  h1{font-size:31px; line-height:1.2; margin:0 0 8px; letter-spacing:-.01em}
+  .sub{color:var(--muted); font-size:14px; margin:0}
+  h2{font-size:22px; margin:52px 0 14px; padding-top:18px; border-top:1px solid var(--line); letter-spacing:-.01em; scroll-margin-top:16px}
+  h3{font-size:16.5px; margin:28px 0 8px; scroll-margin-top:16px}
+  h4{font-size:13px; margin:20px 0 6px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:5px 0}
+  code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px;
+    background:var(--code); border:1px solid var(--line); border-radius:4px; padding:1px 5px}
+  pre{background:var(--code); border:1px solid var(--line); border-radius:8px; padding:14px 16px;
+    overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.6; margin:0 0 14px}
+  pre code{background:none; border:none; padding:0; font-size:12.5px}
+  .tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:10px; margin:0 0 18px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:620px}
+  th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{background:var(--surface-2); font-weight:600; white-space:nowrap; font-size:12px;
+     text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+  tr:last-child td{border-bottom:none}
+  .callout{border:1px solid var(--line); border-left:4px solid var(--brand); background:var(--surface);
+    border-radius:8px; padding:14px 16px; margin:0 0 16px}
+  .callout p:last-child{margin-bottom:0}
+  .callout ol:last-child,.callout ul:last-child{margin-bottom:0}
+  .callout.warn{border-left-color:var(--warn); background:var(--warn-bg)}
+  .callout.bad{border-left-color:var(--bad); background:var(--bad-bg)}
+  .callout.ok{border-left-color:var(--ok); background:var(--ok-bg)}
+  .callout.info{border-left-color:var(--info); background:var(--info-bg)}
+  .callout .lbl{font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.06em; display:block; margin-bottom:5px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px}
+  .box{border:1px solid var(--line); border-radius:8px; overflow:hidden}
+  .box .hd{font-size:12px; font-weight:700; padding:7px 12px; letter-spacing:.04em}
+  .box.no .hd{background:var(--bad-bg); color:var(--bad)}
+  .box.yes .hd{background:var(--ok-bg); color:var(--ok)}
+  .box pre{border:none; border-radius:0; margin:0; height:100%}
+  .tag{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:600; white-space:nowrap}
+  .t-ok{background:var(--ok-bg); color:var(--ok)}
+  .t-warn{background:var(--warn-bg); color:var(--warn)}
+  .t-bad{background:var(--bad-bg); color:var(--bad)}
+  .t-info{background:var(--info-bg); color:var(--info)}
+  .flow{border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:18px; margin:0 0 18px; overflow-x:auto}
+  .flow pre{background:none; border:none; padding:0; margin:0; line-height:1.75}
+  hr{border:none; border-top:1px solid var(--line); margin:36px 0}
+  .lead{font-size:16px; color:var(--muted); margin:0 0 26px}
+  @media (max-width:960px){
+    .shell{grid-template-columns:1fr; padding:0 18px}
+    nav.toc{position:static; max-height:none; border-right:none; border-bottom:1px solid var(--line); padding-bottom:20px}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="toc">
+  <h4>Contents</h4>
+  <ol>
+    <li><a href="#use">How to use this</a></li>
+    <li><a href="#principles">Core principles</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#structure">Project structure</a></li>
+    <li><a href="#module">Domain anatomy</a></li>
+    <li><a href="#layers">Layer responsibilities</a></li>
+    <li><a href="#lifecycle">Request lifecycle</a></li>
+    <li><a href="#naming">Naming conventions</a></li>
+    <li><a href="#case">Case convention boundary</a></li>
+    <li><a href="#routes">Routing rules</a></li>
+    <li><a href="#validation">Validation (Form Requests)</a></li>
+    <li><a href="#controller">Controller layer</a></li>
+    <li><a href="#service">Actions, services &amp; DTOs</a></li>
+    <li><a href="#db">Database &amp; Eloquent</a></li>
+    <li><a href="#middleware">Middleware</a></li>
+    <li><a href="#response">Responses &amp; errors</a></li>
+    <li><a href="#pagination">Pagination &amp; filtering</a></li>
+    <li><a href="#auth">Auth, policies, tenancy</a></li>
+    <li><a href="#config">Configuration &amp; env</a></li>
+    <li><a href="#logging">Logging, monitoring, audit</a></li>
+    <li><a href="#docs">API documentation</a></li>
+    <li><a href="#jobs">Queues &amp; scheduling</a></li>
+    <li><a href="#events">Events &amp; observers</a></li>
+    <li><a href="#cache">Caching</a></li>
+    <li><a href="#realtime">Realtime (Reverb)</a></li>
+    <li><a href="#security">Security checklist</a></li>
+    <li><a href="#perf">Performance</a></li>
+    <li><a href="#scale">Scaling &amp; deployment</a></li>
+    <li><a href="#tests">Testing</a></li>
+    <li><a href="#format">Code quality &amp; tooling</a></li>
+    <li><a href="#feature">Building a feature</a></li>
+    <li><a href="#review">Review checklist</a></li>
+  </ol>
+</nav>
+<main>
+<header class="title">
+  <h1>Laravel 13 Backend Coding Standards</h1>
+  <p class="sub">Laravel 13 · PHP 8.3+ · Eloquent (MySQL / PostgreSQL) · Redis · Sanctum · Horizon · Reverb · Pest &nbsp;•&nbsp; A reusable convention set for any Laravel service</p>
+</header>
+
+<p class="lead">This document describes <strong>how to write a Laravel application the way a senior team does</strong>: how to split
+code into layers, where every class lives, what to name things, how to validate input, how to return data, how to keep it
+secure and fast, and what to check before you call a feature done. It is tech-based, not project-based — apply it to any
+Laravel API or full-stack service you work on.</p>
+
+<h2 id="use">1. How to use this document</h2>
+
+<ul>
+  <li><span class="tag t-bad">MUST NOT</span> — doing this breaks the system or fails code review. No exceptions.</li>
+  <li><span class="tag t-warn">SHOULD</span> — the expected way; deviate only with a written reason in the pull request.</li>
+  <li><span class="tag t-ok">TIP</span> — helpful, not mandatory.</li>
+</ul>
+
+<div class="callout">
+  <span class="lbl">The rule that beats all others</span>
+  <p><strong>Consistency wins over cleverness — and Laravel's convention wins over your preference.</strong> Before writing anything
+  new, open the closest existing feature and follow its shape. Where the framework already has a way (Form Requests, Policies,
+  API Resources, Jobs), use it instead of inventing a parallel one. If you believe a convention is wrong, change it everywhere
+  through a discussion — never in one file.</p>
+</div>
+
+<h3>Reference stack</h3>
+<div class="tablewrap">
+<table>
+<tr><th>Concern</th><th>Default choice</th><th>Notes</th></tr>
+<tr><td>Runtime</td><td>PHP 8.3+ (Laravel 13 minimum)</td><td>Run the newest PHP your platform supports; OPcache always on in production</td></tr>
+<tr><td>Database</td><td>PostgreSQL 16+ or MySQL 8.0+</td><td>One engine for dev, CI and production — never SQLite in tests if production is not SQLite</td></tr>
+<tr><td>Cache / session / locks</td><td>Redis 7+ (or Valkey)</td><td>Separate instance or DB index from the queue — see <a href="#scale">§28</a></td></tr>
+<tr><td>Queues</td><td>Redis + Laravel Horizon</td><td>SQS is fine on AWS; never the <code>sync</code> driver outside local</td></tr>
+<tr><td>API auth</td><td>Laravel Sanctum</td><td>Passport only when you must <em>be</em> an OAuth2 server</td></tr>
+<tr><td>Realtime</td><td>Laravel Reverb</td><td>Scaled horizontally through Redis</td></tr>
+<tr><td>App server</td><td>PHP-FPM + Nginx, or Octane (FrankenPHP / Swoole)</td><td>Octane only after the code is proven state-safe — see <a href="#scale">§28</a></td></tr>
+<tr><td>Testing</td><td>Pest (with architecture tests)</td><td>PHPUnit underneath; same rules apply</td></tr>
+<tr><td>Quality gates</td><td>Pint · Larastan · Rector · <code>composer audit</code></td><td>All enforced in CI</td></tr>
+<tr><td>Observability</td><td>Pulse + an error tracker (Nightwatch, Sentry, Flare)</td><td>Telescope only in local / staging</td></tr>
+</table>
+</div>
+
+<h2 id="principles">2. Core principles</h2>
+
+<div class="tablewrap">
+<table>
+<tr><th>Principle</th><th>What it means in practice</th></tr>
+<tr><td><strong>One job per layer</strong></td><td>A controller that queries, or an Eloquent model that sends email, is in the wrong layer.</td></tr>
+<tr><td><strong>Fail fast, fail loudly</strong></td><td>Strict models in development, validated config at boot, validated input at the edge. A wrong value should crash the request, not corrupt data at 3 a.m.</td></tr>
+<tr><td><strong>One way to do each thing</strong></td><td>One response shape, one base business exception, one pagination rule, one logger. Alternatives are technical debt.</td></tr>
+<tr><td><strong>Explicit over magic</strong></td><td>Laravel offers a lot of magic. Prefer typed DTOs over arrays, explicit <code>with()</code> over lazy loading, injected dependencies over hidden helpers.</td></tr>
+<tr><td><strong>Never trust the client</strong></td><td>Identity, tenancy and permissions come from the authenticated user — never from the request body.</td></tr>
+<tr><td><strong>Stateless by default</strong></td><td>Any web node, worker or Octane process must be killable at any time. State lives in the database, Redis or object storage.</td></tr>
+<tr><td><strong>Small, boring classes</strong></td><td>If you cannot see a method on one screen, split it. Reviewers approve what they can read.</td></tr>
+</table>
+</div>
+
+<h2 id="architecture">3. Architecture</h2>
+
+<p>Use a <strong>modular monolith</strong>: one Laravel application, one deploy, split internally into self-contained business
+domains (Order, Billing, Catalog, Identity…). Each domain owns its HTTP layer, its business logic, its models and its events.
+Domains talk to each other through <strong>Actions, services or events</strong> — never by reaching into another domain's tables or
+calling its Eloquent models directly for writes.</p>
+
+<div class="callout info">
+  <span class="lbl">Why this shape</span>
+  <p>It gives you the clarity of microservices (clear ownership, easy to find code) without their cost (network hops,
+  distributed transactions, N deploy pipelines). Laravel scales very far as one app behind a load balancer with queue workers.
+  If a domain later must become its own service, it lifts out cleanly because the boundary already exists.</p>
+</div>
+
+<div class="callout bad">
+  <span class="lbl">Never</span>
+  <p><strong>Do not start with microservices, DDD ceremony or a repository layer on day one.</strong> Senior teams add structure when a
+  measured problem demands it. Wrapping Eloquent in hand-written repositories "for testability" doubles the code, hides Eloquent's
+  features and buys nothing — Laravel's database testing and fakes already give you testability.</p>
+</div>
+
+<p>The boundary is a <em>rule about dependencies</em>, not a rule about folders. <a href="#structure">§4</a> offers two layouts
+that both satisfy it, and <a href="#tests">§29</a> shows how Pest architecture tests enforce it automatically.</p>
+
+<h2 id="structure">4. Project structure</h2>
+
+<p>Laravel's default skeleton is <em>layer-first</em>: <code>app/Http/Controllers</code>, <code>app/Models</code>,
+<code>app/Policies</code>… That is a fine start. Large applications usually move to <em>domain-first</em>. Both contain the same
+classes; the difference is only which axis you put first. Pick one per application, write it down, and never mix them.</p>
+
+<h3>4.1 Layout A — domain-first (<em>modular</em>)</h3>
+
+<p>Every class belonging to one business domain lives under one folder. This is the layout the rest of this document assumes
+for large applications.</p>
+
+<pre><code>app/
+├── Domains/                          # business domains — where most work happens
+│   ├── Order/
+│   │   ├── Actions/                  # one use case per class
+│   │   │   ├── CreateOrderAction.php
+│   │   │   └── CancelOrderAction.php
+│   │   ├── Data/                     # readonly DTOs
+│   │   │   └── CreateOrderData.php
+│   │   ├── Enums/
+│   │   │   └── OrderStatus.php
+│   │   ├── Events/
+│   │   │   └── OrderPlaced.php
+│   │   ├── Exceptions/
+│   │   │   └── OrderNotCancellableException.php
+│   │   ├── Http/
+│   │   │   ├── Controllers/
+│   │   │   │   ├── OrderController.php
+│   │   │   │   └── CancelOrderController.php
+│   │   │   ├── Requests/
+│   │   │   │   ├── IndexOrderRequest.php
+│   │   │   │   └── StoreOrderRequest.php
+│   │   │   └── Resources/
+│   │   │       └── OrderResource.php
+│   │   ├── Jobs/
+│   │   ├── Listeners/
+│   │   ├── Models/
+│   │   │   ├── Order.php
+│   │   │   └── OrderItem.php
+│   │   ├── Policies/
+│   │   │   └── OrderPolicy.php
+│   │   ├── Queries/                  # complex read/filter builders
+│   │   │   └── OrderIndexQuery.php
+│   │   └── OrderServiceProvider.php  # policies, events, bindings for this domain
+│   ├── Billing/
+│   └── Catalog/
+├── Http/
+│   └── Middleware/                   # cross-cutting middleware only
+├── Providers/
+│   └── AppServiceProvider.php        # global framework hardening (§14, §19)
+└── Support/                          # shared, domain-agnostic code
+    ├── Exceptions/BusinessException.php
+    ├── Http/ApiResponse.php
+    ├── Tenancy/                      # BelongsToTenant trait, TenantScope, TenantContext
+    └── ValueObjects/Money.php
+
+bootstrap/app.php                     # routing, middleware, exception rendering
+bootstrap/providers.php               # registers each domain service provider
+config/                               # the ONLY place env() is called
+database/
+├── factories/  migrations/  seeders/
+routes/
+├── api.php                           # versions + audiences, requires the files below
+├── api/v1/orders.php                 # one route file per domain
+├── channels.php                      # broadcast channel authorization
+└── console.php                       # scheduler + closure commands
+tests/
+├── Arch/                             # architecture rules (§29)
+├── Feature/Order/                    # mirrors app/Domains
+└── Unit/Order/</code></pre>
+
+<h3>4.2 Layout B — layer-first (<em>Laravel default</em>)</h3>
+
+<p>A folder per technical layer, a subfolder or prefix per domain inside each. This is what <code>php artisan make:*</code> generates,
+and what every package, tutorial and new hire already knows.</p>
+
+<pre><code>app/
+├── Actions/Order/CreateOrderAction.php
+├── Data/Order/CreateOrderData.php
+├── Enums/OrderStatus.php
+├── Events/OrderPlaced.php
+├── Exceptions/Order/OrderNotCancellableException.php
+├── Http/
+│   ├── Controllers/Api/V1/
+│   │   ├── OrderController.php
+│   │   └── CancelOrderController.php
+│   ├── Middleware/
+│   ├── Requests/Order/StoreOrderRequest.php
+│   └── Resources/OrderResource.php
+├── Jobs/
+├── Listeners/
+├── Models/
+│   ├── Order.php
+│   └── OrderItem.php
+├── Policies/OrderPolicy.php
+├── Providers/AppServiceProvider.php
+├── Queries/OrderIndexQuery.php
+└── Support/</code></pre>
+
+<h4>Rules specific to Layout B</h4>
+<ul>
+  <li><strong>The domain name is identical in every folder.</strong> <code>OrderController</code> → <code>StoreOrderRequest</code> →
+      <code>CreateOrderAction</code> → <code>Order</code> → <code>OrderPolicy</code> → <code>OrderResource</code>. A class present in one layer
+      and missing in another is a broken link.</li>
+  <li><strong>Group by domain subfolder</strong> once a layer holds more than ~10 files (<code>Requests/Order/</code>,
+      <code>Actions/Order/</code>). Do it everywhere at once, not in one layer.</li>
+  <li><strong>The domain boundary is a convention, not a folder.</strong> Nothing physically stops <code>Actions/Order</code> from writing to
+      <code>Models/Invoice</code>. That write is still forbidden (<a href="#architecture">§3</a>) — enforce it in review and with arch tests.</li>
+</ul>
+
+<h4>Rules that apply to both layouts</h4>
+<ul>
+  <li>Namespaces follow PSR-4 and the folder path exactly. Folder names are PascalCase; domain names singular (<code>Order</code>, not <code>Orders</code>).</li>
+  <li><code>Support/</code> holds domain-agnostic code only. If it knows what an Order is, it belongs to the Order domain.</li>
+  <li>Nothing outside <code>config/</code> calls <code>env()</code>; nothing outside service providers builds clients or binds the container.</li>
+  <li>Tests mirror the source tree, so a reader can find the test for a class without searching.</li>
+  <li><strong>Customise the stubs</strong> (<code>php artisan stub:publish</code>) so generated classes are already <code>final</code>,
+      <code>declare(strict_types=1)</code> and typed. On Layout A add a <code>make:domain</code> command that scaffolds the full folder set.</li>
+</ul>
+
+<h3>4.3 Choosing between them</h3>
+
+<div class="tablewrap">
+<table>
+<tr><th>Question</th><th>Layout A — domain-first</th><th>Layout B — layer-first</th></tr>
+<tr><td>"Where is everything about orders?"</td><td>One folder</td><td>Eight-plus folders</td></tr>
+<tr><td>Artisan generators</td><td>Need custom paths / a <code>make:domain</code> command</td><td>Work out of the box</td></tr>
+<tr><td>Policy, event and listener discovery</td><td>Register in the domain provider</td><td>Automatic</td></tr>
+<tr><td>Deleting a feature</td><td>Delete one folder</td><td>Hunt every file by name</td></tr>
+<tr><td>Domain boundaries</td><td>Visible in the filesystem</td><td>Convention only — enforced in review</td></tr>
+<tr><td>Merge conflicts</td><td>Rare — teams work in different folders</td><td>More common</td></tr>
+<tr><td>Extracting a service later</td><td>Lift the folder out</td><td>Reassemble it first</td></tr>
+<tr><td>Comfortable up to</td><td>Fifty or more domains</td><td>Roughly ten domains</td></tr>
+<tr><td>Familiar to</td><td>Teams from DDD, NestJS, large-codebase backgrounds</td><td>Every Laravel developer</td></tr>
+</table>
+</div>
+
+<div class="callout">
+  <span class="lbl">Recommendation</span>
+  <p><strong>Layout B below roughly ten domains; Layout A at or above it.</strong> Laravel's default reads beautifully while the whole app
+  fits in your head. It stops paying when a single feature change touches ten folders. If you are near the threshold and growing,
+  switch to Layout A now — the conversion is mechanical but touches every namespace.</p>
+</div>
+
+<div class="callout bad">
+  <span class="lbl">Never</span>
+  <p><strong>Never run both layouts at once.</strong> An <code>app/Domains</code> folder next to a growing <code>app/Http/Controllers</code>
+  means every developer checks two places for every class, forever. Convert in a single pull request that moves files and rewrites
+  namespaces and changes no logic.</p>
+</div>
+
+<h2 id="module">5. Domain anatomy</h2>
+
+<p>Every domain owns the same set of class types. Same responsibilities, same names, every time — so any developer can open an
+unfamiliar domain and know where to look.</p>
+
+<div class="tablewrap">
+<table>
+<tr><th>Class</th><th>Responsibility</th><th>May depend on</th></tr>
+<tr><td><code>routes/api/v1/orders.php</code></td><td>URIs, HTTP verbs, middleware, route names</td><td>controllers, middleware aliases</td></tr>
+<tr><td><code>StoreOrderRequest</code></td><td>Authorize the action, validate shape, build the DTO</td><td>policies, enums, rule objects, DTOs</td></tr>
+<tr><td><code>OrderController</code></td><td>Receive the request, call one Action / Query, return a Resource</td><td>Form Requests, Actions, Queries, Resources</td></tr>
+<tr><td><code>CreateOrderAction</code></td><td>One business use case, its transaction and its events</td><td>models of its own domain, services, other domains' Actions</td></tr>
+<tr><td><code>CreateOrderData</code></td><td>Typed, immutable input for an Action</td><td>enums, value objects</td></tr>
+<tr><td><code>Order</code> (model)</td><td>Table mapping, relations, casts, scopes — no business workflows</td><td>Eloquent, enums, casts</td></tr>
+<tr><td><code>OrderPolicy</code></td><td>Who may do what to an Order</td><td>models, enums</td></tr>
+<tr><td><code>OrderResource</code></td><td>The public JSON shape of an Order</td><td>other Resources</td></tr>
+<tr><td><code>OrderPlaced</code> / listeners / jobs</td><td>Side effects that do not belong in the request</td><td>Actions, services, notifications</td></tr>
+<tr><td>Migration + factory + seeder</td><td>Schema, test data, reference data</td><td>schema builder, models</td></tr>
+<tr><td>Feature + unit tests</td><td>Prove the behaviour</td><td>everything above, plus fakes</td></tr>
+</table>
+</div>
+
+<div class="callout ok">
+  <span class="lbl">Tip</span>
+  <p>A <code>make:domain Order</code> command (or a set of published stubs) that generates the full set removes the temptation to
+  "just put it in the controller for now" — which is how layered architectures die.</p>
+</div>
+
+<h2 id="layers">6. Layer responsibilities</h2>
+
+<div class="tablewrap">
+<table>
+<tr><th>Layer</th><th>Job</th><th>Must not</th></tr>
+<tr><td><strong>Route</strong></td><td>Map URI + verb to middleware and one controller method</td><td>Contain closures with logic, queries or validation</td></tr>
+<tr><td><strong>Middleware</strong></td><td>Auth, throttling, tenancy context, headers, request id</td><td>Know about one specific business domain</td></tr>
+<tr><td><strong>Form Request</strong></td><td>Authorization + input shape + DTO construction</td><td>Query for business rules; write anything</td></tr>
+<tr><td><strong>Controller</strong></td><td>Orchestrate: request → Action/Query → Resource</td><td>Query the database; hold business rules; build JSON by hand</td></tr>
+<tr><td><strong>Action / Service</strong></td><td>Business rules, transactions, data access, dispatching events</td><td>Touch <code>Request</code>, <code>session()</code>, <code>response()</code> or HTTP status codes*</td></tr>
+<tr><td><strong>Model</strong></td><td>Persistence mapping: relations, casts, scopes, accessors</td><td>Send mail, call APIs, run multi-step workflows</td></tr>
+<tr><td><strong>Resource</strong></td><td>Shape output, hide internals, include loaded relations</td><td>Trigger queries (lazy loading) or contain logic</td></tr>
+</table>
+</div>
+<p>* Actions throw a <code>BusinessException</code> subclass that knows its HTTP status. The exception handler — not the Action — turns it into a response.</p>
+
+<div class="callout bad">
+  <span class="lbl">Never</span>
+  <p><strong>Never query the database from a controller</strong> — no <code>Order::where()</code>, no <code>DB::table()</code>. If the Action
+  or Query class you need does not exist, write it. A controller holding a query is the most common architectural violation and it
+  spreads fast: the next person copies it.</p>
+</div>
+
+<h2 id="lifecycle">7. Request lifecycle</h2>
+
+<div class="flow">
+<pre>  Client
+    │  JSON body (API casing)
+    ▼
+  1. entry               public/index.php → bootstrap/app.php   (Octane: app already booted, request is sandboxed)
+    ▼
+  2. global middleware   TrustProxies · HandleCors · PreventRequestsDuringMaintenance · ValidatePostSize · TrimStrings · SecurityHeaders · RequestId
+    ▼
+  3. route group         /api/v1  →  auth:sanctum  →  throttle:api  →  tenant context  →  SubstituteBindings (scoped)
+    ▼
+  4. Form Request        authorize() → prepareForValidation() → rules()   ── fails → 403 / 422
+    ▼
+  5. controller          $request-&gt;toData()  →  call one Action or Query
+    ▼
+  6. action              business rules → DB::transaction → Eloquent → events (after commit)
+    ▼
+  7. API Resource        shape JSON · hide internals · whenLoaded() relations
+    ▼
+  8. response            uniform envelope out · terminable middleware · defer() work runs after the response is sent
+
+  Anything thrown  →  exception handler (bootstrap/app.php → withExceptions)  →  uniform JSON error</pre>
+</div>
+
+<p>Steps 4 to 7 are where most of your code lives, and most of this document is a detail of those four steps.</p>
+
+<h2 id="naming">8. Naming conventions</h2>
+
+<h3>Classes and files</h3>
+<p>Laravel has strong naming conventions and the framework relies on several of them (table guessing, policy discovery, route
+model binding). Follow them exactly.</p>
+<div class="tablewrap">
+<table>
+<tr><th>Thing</th><th>Pattern</th><th>Example</th></tr>
+<tr><td>Model</td><td>singular PascalCase</td><td><code>OrderItem</code></td></tr>
+<tr><td>Table</td><td>plural snake_case</td><td><code>order_items</code></td></tr>
+<tr><td>Pivot table</td><td>both singular models, alphabetical, snake_case</td><td><code>product_tag</code></td></tr>
+<tr><td>Foreign key</td><td>singular model + <code>_id</code></td><td><code>order_id</code></td></tr>
+<tr><td>Controller (resource)</td><td>singular + <code>Controller</code></td><td><code>OrderController</code></td></tr>
+<tr><td>Controller (single action)</td><td>verb + entity + <code>Controller</code>, invokable</td><td><code>CancelOrderController</code></td></tr>
+<tr><td>Form Request</td><td>controller method + entity + <code>Request</code></td><td><code>StoreOrderRequest</code>, <code>UpdateOrderRequest</code></td></tr>
+<tr><td>Action</td><td>verb + entity + <code>Action</code>, one public <code>handle()</code></td><td><code>CreateOrderAction</code>, <code>RefundPaymentAction</code></td></tr>
+<tr><td>DTO</td><td>use case + <code>Data</code></td><td><code>CreateOrderData</code></td></tr>
+<tr><td>API Resource</td><td>singular + <code>Resource</code></td><td><code>OrderResource</code></td></tr>
+<tr><td>Policy</td><td>model + <code>Policy</code></td><td><code>OrderPolicy</code></td></tr>
+<tr><td>Event</td><td>past tense — a fact</td><td><code>OrderPlaced</code>, <code>PaymentFailed</code></td></tr>
+<tr><td>Listener / Job</td><td>imperative — a command</td><td><code>SendOrderConfirmation</code>, <code>ChargeOrderPayment</code></td></tr>
+<tr><td>Notification / Mailable</td><td>what the recipient learns</td><td><code>OrderShipped</code> / <code>OrderShippedMail</code></td></tr>
+<tr><td>Enum</td><td>singular PascalCase, PascalCase cases, snake_case backed values</td><td><code>OrderStatus::AwaitingPayment = 'awaiting_payment'</code></td></tr>
+<tr><td>Exception</td><td>the condition + <code>Exception</code></td><td><code>InsufficientStockException</code></td></tr>
+<tr><td>Middleware</td><td>what it does, no suffix</td><td><code>ResolveTenant</code>, <code>SetSecurityHeaders</code></td></tr>
+<tr><td>Artisan command</td><td><code>domain:verb-noun</code></td><td><code>orders:prune-abandoned</code></td></tr>
+<tr><td>Config key</td><td>snake_case</td><td><code>config('services.stripe.webhook_secret')</code></td></tr>
+<tr><td>Env variable</td><td>UPPER_SNAKE_CASE</td><td><code>STRIPE_WEBHOOK_SECRET</code></td></tr>
+<tr><td>Route URI</td><td>plural kebab-case nouns</td><td><code>/api/v1/order-items</code></td></tr>
+<tr><td>Route name</td><td>dot-separated, matches the URI</td><td><code>v1.orders.index</code>, <code>v1.orders.cancel</code></td></tr>
+<tr><td>Test (Pest)</td><td>behaviour file per use case</td><td><code>tests/Feature/Order/CreateOrderTest.php</code></td></tr>
+</table>
+</div>
+
+<h3>Methods — the verb identifies the layer</h3>
+<div class="tablewrap">
+<table>
+<tr><th>Layer</th><th>Verbs</th><th>Examples</th><th>Do not use</th></tr>
+<tr><td>Resource controller</td><td><code>index</code> · <code>show</code> · <code>store</code> · <code>update</code> · <code>destroy</code></td>
+    <td>exactly the seven RESTful methods, nothing else</td><td><code>getOrders</code>, <code>cancel</code>, <code>approve</code> — make an invokable controller</td></tr>
+<tr><td>Action</td><td><code>handle()</code></td><td><code>$createOrder-&gt;handle($data)</code></td><td><code>execute</code>, <code>run</code>, <code>__invoke</code> — pick one, it is <code>handle</code></td></tr>
+<tr><td>Policy</td><td><code>viewAny</code> · <code>view</code> · <code>create</code> · <code>update</code> · <code>delete</code> · <code>restore</code> · <code>forceDelete</code></td><td><code>cancel</code> for a business ability</td><td><code>canEdit</code>, <code>isAllowed</code></td></tr>
+<tr><td>Model scope</td><td>adjective / state</td><td><code>active()</code>, <code>ownedBy($user)</code>, <code>placedBetween()</code></td><td><code>getActive</code>, <code>filterActive</code></td></tr>
+<tr><td>Relationship</td><td>noun — singular for one, plural for many</td><td><code>customer()</code>, <code>items()</code></td><td><code>getItems()</code>, <code>itemList()</code></td></tr>
+</table>
+</div>
+
+<p>Business processes get <strong>business verbs</strong>: <code>CancelOrderAction</code>, <code>ShipOrderAction</code>, <code>RefundPaymentAction</code> —
+not <code>UpdateOrderAction</code> with a <code>status</code> field. A status change that has rules is a use case, not an update.
+Reserve <code>forceDelete</code> / <code>PurgeOrderAction</code> for permanent deletes so the dangerous operation never hides behind the everyday one.</p>
+
+<h3>Everything else</h3>
+<ul>
+  <li>Variables, properties and methods: <strong>camelCase</strong>. Booleans read as a question: <code>$isActive</code>, <code>$hasAccess</code>, <code>$canRefund</code>.</li>
+  <li>Class constants: <strong>UPPER_SNAKE_CASE</strong> — <code>public const int MAX_PER_PAGE = 100;</code> (typed constants, PHP 8.3).</li>
+  <li>No abbreviations that are not universal: <code>$request</code> not <code>$req</code>, <code>$organisation</code> not <code>$org</code>.</li>
+  <li><strong>No magic strings for states.</strong> <code>$order-&gt;status === 'paid'</code> becomes <code>$order-&gt;status === OrderStatus::Paid</code> with an enum cast.</li>
+</ul>
+
+<h2 id="case">9. Case convention boundary</h2>
+
+<p>PHP, the database and the JSON API disagree about casing. Pick one convention per side and <strong>exactly two places</strong>
+where they meet: the Form Request on the way in, the API Resource on the way out.</p>
+
+<div class="tablewrap">
+<table>
+<tr><th>Where</th><th>Convention</th><th>Example</th></tr>
+<tr><td>Database columns and Eloquent attributes</td><td>snake_case</td><td><code>$order-&gt;total_amount</code>, <code>created_at</code></td></tr>
+<tr><td>PHP variables, DTO properties, method arguments</td><td>camelCase</td><td><code>$data-&gt;totalAmount</code></td></tr>
+<tr><td>HTTP request body and query</td><td>camelCase (or snake_case — see below)</td><td><code>{ "productId": "…", "quantity": 2 }</code></td></tr>
+<tr><td>HTTP response body</td><td>same as request</td><td><code>{ "orderNumber": "…", "createdAt": "…" }</code></td></tr>
+<tr><td>Broadcast payloads</td><td>same as the API</td><td><code>{ "orderId": "…", "status": "shipped" }</code></td></tr>
+</table>
+</div>
+
+<div class="callout warn">
+  <span class="lbl">The boundary rule</span>
+  <p><strong>Inbound:</strong> the Form Request's <code>toData()</code> maps validated API keys into a camelCase DTO.
+  <strong>Outbound:</strong> the API Resource maps snake_case attributes into API keys. Nowhere else converts — no recursive
+  "camelize everything" middleware, which silently renames keys inside JSON columns and breaks clients.</p>
+  <p>camelCase JSON matches the rest of the organisation's Node/React stack. If an API has no such consumers, Laravel-native snake_case JSON is
+  equally valid — <strong>pick one per API and never mix</strong>.</p>
+</div>
+
+<div class="grid2">
+  <div class="box no"><div class="hd">WRONG</div>
+<pre><code>// raw request array straight into Eloquent
+Order::create($request-&gt;all());
+
+// model serialised directly — leaks every column,
+// casing follows the database
+return response()-&gt;json($order);
+
+// snake_case DTO properties
+new CreateOrderData(user_id: $id, ...);</code></pre></div>
+  <div class="box yes"><div class="hd">CORRECT</div>
+<pre><code>// Form Request builds a typed DTO from validated input
+$order = $createOrder-&gt;handle($request-&gt;toData());
+
+// Resource decides every public key
+return OrderResource::make($order);
+
+// camelCase DTO, snake_case only at Eloquent
+Order::create([
+    'user_id'      =&gt; $data-&gt;userId,
+    'total_amount' =&gt; $total,
+]);</code></pre></div>
+</div>
+
+<h2 id="routes">10. Routing rules</h2>
+
+<pre><code>// bootstrap/app.php
+return Application::configure(basePath: dirname(__DIR__))
+    -&gt;withRouting(
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
+        channels: __DIR__.'/../routes/channels.php',
+        health: '/up',
+    )
+    // -&gt;withMiddleware(...)  §15
+    // -&gt;withExceptions(...)  §16
+    -&gt;create();</code></pre>
+
+<pre><code>// routes/api.php  — the only aggregator; no logic here
+Route::prefix('v1')-&gt;name('v1.')-&gt;group(function (): void {
+    // open routes — BEFORE the auth group
+    Route::post('auth/token', IssueTokenController::class)
+        -&gt;middleware('throttle:login')-&gt;name('auth.token');
+
+    Route::middleware(['auth:sanctum', 'throttle:api', 'tenant'])-&gt;group(function (): void {
+        require __DIR__.'/api/v1/orders.php';
+        require __DIR__.'/api/v1/products.php';
+    });
+});
+
+// routes/api/v1/orders.php
+Route::apiResource('orders', OrderController::class);
+Route::post('orders/{order}/cancel', CancelOrderController::class)-&gt;name('orders.cancel');
+Route::apiResource('orders.items', OrderItemController::class)-&gt;scoped()-&gt;only(['index', 'store']);</code></pre>
+
+<ul>
+  <li><strong>Version every API</strong> from day one: <code>/api/v1/...</code>. A <code>v2</code> lives in its own route file and controllers; it reuses Actions.</li>
+  <li><strong>Separate audiences by prefix and guard</strong> — <code>/api/v1</code> for customers, <code>/api/admin/v1</code> for staff — each with
+      its own middleware group. Never protect an admin endpoint only with an <code>if</code> in the controller.</li>
+  <li><strong>Resources are plural nouns; actions are HTTP verbs.</strong> Non-CRUD business actions are a POST to a sub-resource handled by an
+      invokable controller: <code>POST /orders/{order}/cancel</code>.</li>
+  <li>Nest one level at most, and always <code>-&gt;scoped()</code> nested bindings so <code>/orders/1/items/99</code> cannot return an item from another order.</li>
+  <li><strong>Every route is named</strong> and every URL in code is built with <code>route()</code>. Never hard-code a path.</li>
+  <li><span class="tag t-bad">MUST NOT</span> put closures with logic in route files. Routes map; controllers act.</li>
+  <li>Use <code>whereUlid</code> / <code>whereNumber</code> constraints on parameters so malformed ids return 404 before touching the database.</li>
+  <li>Production always runs <code>php artisan route:cache</code> (part of <code>php artisan optimize</code>).</li>
+</ul>
+
+<h2 id="validation">11. Validation (Form Requests)</h2>
+
+<p>Every endpoint that accepts client data has a dedicated <strong>Form Request</strong>. Not "most endpoints" — every one, including
+admin and internal ones. Inline <code>$request-&gt;validate()</code> in a controller is not allowed.</p>
+
+<pre><code>&lt;?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Order\Http\Requests;
+
+final class StoreOrderRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this-&gt;user()-&gt;can('create', Order::class);
+    }
+
+    /** @return array&lt;string, array&lt;int, mixed&gt;&gt; */
+    public function rules(): array
+    {
+        return [
+            'items'              =&gt; ['required', 'array:productId,quantity', 'min:1', 'max:50'],
+            'items.*'            =&gt; ['array:productId,quantity'],
+            'items.*.productId'  =&gt; ['required', 'ulid', 'distinct'],
+            'items.*.quantity'   =&gt; ['required', 'integer', 'between:1,999'],
+            'shippingMethod'     =&gt; ['required', Rule::enum(ShippingMethod::class)],
+            'note'               =&gt; ['nullable', 'string', 'max:2000'],
+        ];
+    }
+
+    public function toData(): CreateOrderData
+    {
+        return new CreateOrderData(
+            userId: $this-&gt;user()-&gt;id,
+            items: array_map(
+                fn (array $item) =&gt; new OrderLineData($item['productId'], (int) $item['quantity']),
+                $this-&gt;validated('items'),
+            ),
+            shippingMethod: $this-&gt;enum('shippingMethod', ShippingMethod::class),
+            note: $this-&gt;validated('note'),
+        );
+    }
+}</code></pre>
+
+<h4>Rules</h4>
+<ul>
+  <li><span class="tag t-bad">MUST NOT</span> pass <code>$request-&gt;all()</code>, <code>-&gt;input()</code> or <code>-&gt;post()</code> to a model or Action.
+      Use <code>validated()</code>, <code>safe()-&gt;only([...])</code> or — best — <code>toData()</code>.</li>
+  <li><strong>Restrict array keys.</strong> A bare <code>'array'</code> rule lets <em>every</em> nested key through <code>validated()</code>. Use
+      <code>array:key1,key2</code> so unknown keys fail validation — this is the mass-assignment hole most teams miss.</li>
+  <li><strong>Bound everything:</strong> string <code>max</code>, numeric ranges, array <code>max</code> sizes, file <code>max</code> size. Unbounded input is a denial-of-service vector.</li>
+  <li>Enums via <code>Rule::enum()</code>; passwords via <code>Password::defaults()</code> configured once in <code>AppServiceProvider</code>.</li>
+  <li><strong>Shape belongs here; rules belong in the Action.</strong> "Must be a ULID" is validation. "This product must be in stock for your tenant"
+      is a business rule that needs locking and the database. <code>Rule::exists()</code> is a convenience, not a security check —
+      it is not tenant-scoped unless you add the scope.</li>
+  <li><code>authorize()</code> delegates to a Policy. It never contains inline role checks.</li>
+  <li>Normalise input in <code>prepareForValidation()</code> (trim, lower-case emails) — never mutate after validation.</li>
+  <li>Reusable rules become <strong>Rule objects</strong> (<code>php artisan make:rule</code>), not copy-pasted closures.</li>
+</ul>
+
+<h2 id="controller">12. Controller layer</h2>
+
+<pre><code>&lt;?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Order\Http\Controllers;
+
+final class OrderController extends Controller
+{
+    public function index(IndexOrderRequest $request, OrderIndexQuery $orders): AnonymousResourceCollection
+    {
+        return OrderResource::collection(
+            $orders-&gt;for($request-&gt;user())-&gt;filter($request-&gt;filters())-&gt;cursorPaginate($request-&gt;perPage()),
+        );
+    }
+
+    public function store(StoreOrderRequest $request, CreateOrderAction $createOrder): JsonResponse
+    {
+        $order = $createOrder-&gt;handle($request-&gt;toData());
+
+        return OrderResource::make($order)-&gt;response()-&gt;setStatusCode(Response::HTTP_CREATED);
+    }
+
+    public function show(Order $order): OrderResource
+    {
+        Gate::authorize('view', $order);
+
+        return OrderResource::make($order-&gt;load(['items.product', 'customer']));
+    }
+}</code></pre>
+
+<h4>Rules</h4>
+<ul>
+  <li>A controller method is <strong>three steps</strong>: receive a validated request, call one Action or Query, return a Resource. Roughly 15 lines is a smell.</li>
+  <li>Inject Actions as method parameters — the container resolves them. Never <code>new</code> an Action or call <code>app()</code> inside a method.</li>
+  <li><strong>Every method authorizes exactly once</strong>: writes in the Form Request's <code>authorize()</code>, reads with
+      <code>Gate::authorize()</code> or the <code>can:</code> route middleware. A method without authorization fails review.</li>
+  <li>Return an API Resource (or <code>response()-&gt;noContent()</code> for deletes). Never return a model, an array or <code>response()-&gt;json($model)</code>.</li>
+  <li>No <code>try/catch</code> in controllers. Business exceptions are rendered centrally (<a href="#response">§16</a>).</li>
+  <li>Controllers are <code>final</code>, have no constructor logic, and hold no state — mandatory under Octane.</li>
+</ul>
+
+<h2 id="service">13. Actions, services &amp; DTOs</h2>
+
+<p>Business logic lives in <strong>Actions</strong> — one class per use case with a single <code>handle()</code> method.
+<strong>Services</strong> are reusable capabilities used by several Actions (a price calculator, a payment gateway client).
+<strong>Query classes</strong> hold complex reads. <strong>DTOs</strong> carry typed input between them.</p>
+
+<pre><code>final readonly class CreateOrderAction
+{
+    public function __construct(
+        private ReserveStockAction $reserveStock,     // Catalog domain — via its Action, not its models
+        private PriceCalculator $prices,
+    ) {}
+
+    public function handle(CreateOrderData $data): Order
+    {
+        return DB::transaction(function () use ($data): Order {
+            $this-&gt;reserveStock-&gt;handle($data-&gt;items);          // throws InsufficientStockException
+
+            $order = Order::create([
+                'user_id'         =&gt; $data-&gt;userId,
+                'status'          =&gt; OrderStatus::AwaitingPayment,
+                'shipping_method' =&gt; $data-&gt;shippingMethod,
+                'total_amount'    =&gt; $this-&gt;prices-&gt;totalFor($data-&gt;items),   // integer minor units
+                'note'            =&gt; $data-&gt;note,
+            ]);
+
+            $order-&gt;items()-&gt;createMany($data-&gt;lineRows());
+
+            OrderPlaced::dispatch($order);   // event implements ShouldDispatchAfterCommit
+
+            return $order;
+        });
+    }
+}
+
+final readonly class CreateOrderData
+{
+    /** @param list&lt;OrderLineData&gt; $items */
+    public function __construct(
+        public string $userId,
+        public array $items,
+        public ShippingMethod $shippingMethod,
+        public ?string $note,
+    ) {}
+}</code></pre>
+
+<h4>Rules</h4>
+<ul>
+  <li>An Action never sees <code>Request</code>, <code>session()</code>, <code>auth()</code> or <code>response()</code>. Everything it needs arrives in the DTO
+      — which is what lets the same Action run from a controller, a job, a console command or a test.</li>
+  <li><strong>One transaction per use case</strong>, opened in the Action. If two writes must both succeed, they share a transaction. Use
+      <code>DB::transaction(fn, attempts: 3)</code> where deadlocks are possible.</li>
+  <li>Anything with side effects outside the database (mail, HTTP calls, broadcasts, queue jobs) runs <strong>after commit</strong> —
+      <code>ShouldDispatchAfterCommit</code> on events, <code>afterCommit()</code> on jobs, or <code>'after_commit' =&gt; true</code> on the queue connection.
+      Otherwise you email customers about orders that were rolled back.</li>
+  <li>Use <code>lockForUpdate()</code> inside the transaction for read-modify-write on contended rows (stock, balances, counters), or
+      atomic <code>increment()</code>/<code>decrement()</code>.</li>
+  <li>Actions may call other domains' Actions. Keep dependencies one-directional; if two domains call each other, extract the shared piece or use an event.</li>
+  <li>Actions and services are <code>final readonly</code> with constructor injection. No static methods, no mutable properties (Octane-safe by construction).</li>
+  <li>Bind an <strong>interface</strong> only where there is a real seam: a third-party gateway, a swappable provider. Not for every class.</li>
+</ul>
+
+<h2 id="db">14. Database &amp; Eloquent</h2>
+
+<h3>14.1 Harden Eloquent once, globally</h3>
+
+<pre><code>// app/Providers/AppServiceProvider.php
+public function boot(): void
+{
+    $isProduction = $this-&gt;app-&gt;isProduction();
+
+    // Throw on lazy loading, unknown attributes and silently discarded fillable keys — outside production
+    Model::shouldBeStrict(! $isProduction);
+
+    // In production, never throw on lazy loading — report it instead
+    if ($isProduction) {
+        Model::preventLazyLoading();
+        Model::handleLazyLoadingViolationUsing(
+            fn (Model $model, string $relation) =&gt; report(new LazyLoadingViolationException($model, $relation)),
+        );
+    }
+
+    DB::prohibitDestructiveCommands($isProduction);   // blocks migrate:fresh, db:wipe … in production
+    Date::use(CarbonImmutable::class);                 // no accidental date mutation
+    Password::defaults(fn () =&gt; Password::min(12)-&gt;mixedCase()-&gt;numbers()-&gt;uncompromised());
+}</code></pre>
+
+<h3>14.2 Schema conventions</h3>
+<ul>
+  <li>Every schema change is a <strong>migration</strong>, reviewed like code. <span class="tag t-bad">MUST NOT</span> edit a migration that has been merged — write a new one.</li>
+  <li>Public-facing tables use <strong>ULID or UUID primary keys</strong> (<code>HasUlids</code> / <code>HasUuids</code>) — sequential ids leak volume and are guessable.
+      Both are time-ordered, so index locality stays good. Internal join tables may keep auto-increment.</li>
+  <li>Foreign keys are real constraints: <code>$table-&gt;foreignUlid('order_id')-&gt;constrained()-&gt;cascadeOnDelete()</code>. Use
+      <code>restrictOnDelete()</code> for anything financial — a deleted customer must not silently delete invoices.</li>
+  <li><strong>Index every column you filter, sort or join on</strong>, with composite indexes matching real queries — e.g.
+      <code>(tenant_id, status, created_at)</code>. Column order follows equality first, then range/sort.</li>
+  <li><strong>Money is never a float.</strong> Store integer minor units (<code>bigInteger('total_amount')</code>) or <code>decimal(19, 4)</code>, plus a currency column.</li>
+  <li>Every table has <code>timestamps()</code>. Data users can delete gets <code>softDeletes()</code>; unique indexes on soft-deletable tables must include
+      <code>deleted_at</code> (or be partial indexes on PostgreSQL).</li>
+  <li>Large tables: migrations must be <strong>zero-downtime</strong> — expand (add nullable column) → deploy → backfill in a job → contract
+      (add constraint, drop old column) in a later release. Use online index creation (<code>CREATE INDEX CONCURRENTLY</code> on PostgreSQL) for big tables.</li>
+  <li>Squash old migrations periodically with <code>php artisan schema:dump --prune</code>.</li>
+</ul>
+
+<h3>14.3 Model conventions</h3>
+<pre><code>#[ObservedBy([OrderObserver::class])]
+final class Order extends Model
+{
+    use HasFactory, HasUlids, SoftDeletes, BelongsToTenant;
+
+    protected $fillable = ['user_id', 'status', 'shipping_method', 'total_amount', 'note'];
+
+    protected $hidden = ['internal_notes'];
+
+    protected function casts(): array
+    {
+        return [
+            'status'          =&gt; OrderStatus::class,
+            'shipping_method' =&gt; ShippingMethod::class,
+            'total_amount'    =&gt; MoneyCast::class,
+            'paid_at'         =&gt; 'immutable_datetime',
+            'meta'            =&gt; AsArrayObject::class,
+        ];
+    }
+
+    /** @return HasMany&lt;OrderItem, $this&gt; */
+    public function items(): HasMany
+    {
+        return $this-&gt;hasMany(OrderItem::class);
+    }
+
+    #[Scope]
+    protected function awaitingPayment(Builder $query): void
+    {
+        $query-&gt;where('status', OrderStatus::AwaitingPayment);
+    }
+}</code></pre>
+<ul>
+  <li><strong>Explicit <code>$fillable</code></strong> on every model. <span class="tag t-bad">MUST NOT</span> use <code>$guarded = []</code> or <code>Model::unguard()</code>.</li>
+  <li>Use the <code>casts()</code> method with enum, immutable date, <code>encrypted</code> (PII at rest) and <code>hashed</code> (passwords) casts.</li>
+  <li>Models hold relations, casts, scopes and accessors. Business workflows (<code>$order-&gt;ship()</code> that emails and charges) belong in Actions.</li>
+  <li>Type every relation with generics in PHPDoc so Larastan can check it.</li>
+</ul>
+
+<h3>14.4 Query rules</h3>
+<ul>
+  <li><strong>No N+1.</strong> Eager-load with <code>with()</code>, count with <code>withCount()</code>, aggregate with <code>withSum()</code>. Strict mode makes violations throw in dev and CI.</li>
+  <li><strong>Select what you need</strong> on hot paths: <code>-&gt;select(['id', 'status', 'total_amount'])</code> and <code>with('items:id,order_id,quantity')</code>.</li>
+  <li><strong>Never load unbounded sets.</strong> No <code>Model::all()</code> or <code>-&gt;get()</code> on growing tables. Batch work uses
+      <code>chunkById()</code> or <code>lazyById()</code> (never <code>chunk()</code> while updating the same column — it skips rows).</li>
+  <li>Ask the database, not the collection: <code>-&gt;exists()</code> not <code>-&gt;count() &gt; 0</code>; <code>-&gt;sum('x')</code> not <code>-&gt;get()-&gt;sum('x')</code>.</li>
+  <li>Bulk writes use <code>insert()</code> / <code>upsert()</code> — and remember they <strong>skip model events, casts and timestamps</strong>.</li>
+  <li><strong>Mass <code>update()</code> / <code>delete()</code> on a query do not fire model events</strong> — observers and audit trails will not run. Choose deliberately.</li>
+  <li><code>whereHas()</code> on large tables produces a correlated <code>EXISTS</code> that can be slow on MySQL — prefer a <code>whereIn</code> subquery or a join, and measure with <code>-&gt;explain()</code>.</li>
+  <li><strong>Raw SQL always uses bindings:</strong> <code>whereRaw('price &gt; ?', [$min])</code>. Column and direction names cannot be bound — whitelist them (<a href="#pagination">§17</a>).</li>
+  <li>Use read replicas through the connection's <code>read</code>/<code>write</code> config with <code>'sticky' =&gt; true</code>, so a user reads their own writes.</li>
+  <li>Data retention: use the <code>Prunable</code> / <code>MassPrunable</code> traits with <code>model:prune</code> on the scheduler — not ad-hoc cron SQL.</li>
+</ul>
+
+<h2 id="middleware">15. Middleware</h2>
+
+<pre><code>// bootstrap/app.php
+-&gt;withMiddleware(function (Middleware $middleware): void {
+    $middleware-&gt;trustProxies(at: ['10.0.0.0/8', '172.16.0.0/12']);   // your load balancer ranges — never '*' on a public edge
+    $middleware-&gt;append([AssignRequestId::class, SetSecurityHeaders::class]);
+    $middleware-&gt;alias([
+        'tenant' =&gt; ResolveTenant::class,
+    ]);
+    // $middleware-&gt;statefulApi();   // ONLY for a first-party SPA using Sanctum cookie auth
+})</code></pre>
+
+<pre><code>final class SetSecurityHeaders
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $response = $next($request);
+
+        $response-&gt;headers-&gt;add([
+            'X-Content-Type-Options'    =&gt; 'nosniff',
+            'X-Frame-Options'           =&gt; 'DENY',
+            'Referrer-Policy'           =&gt; 'strict-origin-when-cross-origin',
+            'Strict-Transport-Security' =&gt; 'max-age=63072000; includeSubDomains; preload',
+            'Permissions-Policy'        =&gt; 'camera=(), microphone=(), geolocation=()',
+        ]);
+        $response-&gt;headers-&gt;remove('X-Powered-By');
+
+        return $response;
+    }
+}</code></pre>
+
+<ul>
+  <li>Middleware is cross-cutting: auth, throttling, tenancy, headers, request id, locale. If it mentions one domain, it is in the wrong layer.</li>
+  <li>All registration happens in <code>bootstrap/app.php</code>. Use aliases in route files, never fully-qualified class names.</li>
+  <li>Middleware is stateless. Per-request data goes into the <code>Context</code> facade or a <code>scoped</code> container binding — never a static property.</li>
+  <li>HTML responses additionally get a Content-Security-Policy (with nonces for Vite). APIs that return JSON only can use <code>default-src 'none'</code>.</li>
+  <li>Heavy post-response work goes into <code>terminate()</code> or <code>defer()</code>, not before <code>$next()</code>.</li>
+</ul>
+
+<h2 id="response">16. Responses &amp; errors</h2>
+
+<h3>One envelope for everything</h3>
+<div class="tablewrap">
+<table>
+<tr><th>Case</th><th>Status</th><th>Body</th></tr>
+<tr><td>Single resource</td><td>200 / 201</td><td><code>{ "data": { … } }</code></td></tr>
+<tr><td>Collection</td><td>200</td><td><code>{ "data": [ … ], "links": { … }, "meta": { … } }</code> (Laravel paginator shape)</td></tr>
+<tr><td>Delete / no content</td><td>204</td><td>empty</td></tr>
+<tr><td>Validation error</td><td>422</td><td><code>{ "message": "…", "errors": { "items.0.quantity": ["…"] } }</code> (Laravel native)</td></tr>
+<tr><td>Business / HTTP error</td><td>4xx / 5xx</td><td><code>{ "message": "…", "code": "order_not_cancellable", "requestId": "…" }</code></td></tr>
+</table>
+</div>
+
+<p>Keep Laravel's native success and validation shapes — inventing a custom <code>{ success, data, message }</code> wrapper means
+fighting every Resource, paginator and package. Standardise only the error body.</p>
+
+<pre><code>final class OrderResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id'          =&gt; $this-&gt;id,
+            'status'      =&gt; $this-&gt;status-&gt;value,
+            'totalAmount' =&gt; $this-&gt;total_amount-&gt;toArray(),
+            'items'       =&gt; OrderItemResource::collection($this-&gt;whenLoaded('items')),
+            'itemsCount'  =&gt; $this-&gt;whenCounted('items'),
+            'createdAt'   =&gt; $this-&gt;created_at-&gt;toIso8601String(),
+            'canCancel'   =&gt; $request-&gt;user()?-&gt;can('cancel', $this-&gt;resource),
+        ];
+    }
+}</code></pre>
+
+<h3>One base exception for business errors</h3>
+<pre><code>abstract class BusinessException extends RuntimeException
+{
+    abstract public function status(): int;      // 409, 422, 403 …
+    abstract public function errorCode(): string; // stable, machine-readable
+}
+
+final class OrderNotCancellableException extends BusinessException
+{
+    public static function alreadyShipped(Order $order): self
+    {
+        return new self("Order {$order-&gt;id} has already shipped.");
+    }
+
+    public function status(): int { return Response::HTTP_CONFLICT; }
+    public function errorCode(): string { return 'order_not_cancellable'; }
+}
+
+// bootstrap/app.php
+-&gt;withExceptions(function (Exceptions $exceptions): void {
+    $exceptions-&gt;shouldRenderJsonWhen(fn (Request $r) =&gt; $r-&gt;is('api/*') || $r-&gt;expectsJson());
+
+    $exceptions-&gt;dontReport([BusinessException::class]);   // expected outcomes, not incidents
+
+    $exceptions-&gt;render(fn (BusinessException $e) =&gt; response()-&gt;json([
+        'message'   =&gt; $e-&gt;getMessage(),
+        'code'      =&gt; $e-&gt;errorCode(),
+        'requestId' =&gt; Context::get('request_id'),
+    ], $e-&gt;status()));
+})</code></pre>
+
+<ul>
+  <li>Resources use <code>whenLoaded()</code> / <code>whenCounted()</code> — a Resource must never trigger a query.</li>
+  <li>Never expose internal columns, foreign tenant ids, hashes or tokens. The Resource is an allow-list.</li>
+  <li>Dates are ISO-8601 in UTC. Money is an object (<code>{ amount, currency }</code>) in minor units, never a float.</li>
+  <li>Throw named exceptions with static constructors (<code>OrderNotCancellableException::alreadyShipped()</code>). Never <code>throw new \Exception('...')</code>.</li>
+  <li><code>abort(404)</code> / <code>abort_if()</code> are acceptable in controllers for plain HTTP outcomes; never inside Actions.</li>
+  <li>Production runs with <code>APP_DEBUG=false</code>. A 500 shows a generic message plus the request id — never a stack trace.</li>
+</ul>
+
+<h2 id="pagination">17. Pagination &amp; filtering</h2>
+
+<div class="tablewrap">
+<table>
+<tr><th>Paginator</th><th>Use when</th><th>Cost</th></tr>
+<tr><td><code>cursorPaginate()</code></td><td>Feeds, infinite scroll, large or fast-growing tables, public APIs</td><td>Cheapest — no <code>COUNT</code>, no <code>OFFSET</code>; stable under inserts</td></tr>
+<tr><td><code>simplePaginate()</code></td><td>"Next / previous" UI on medium tables</td><td>No <code>COUNT</code>, still uses <code>OFFSET</code></td></tr>
+<tr><td><code>paginate()</code></td><td>Admin tables that genuinely need "page 7 of 120"</td><td><code>COUNT(*)</code> every request + deep <code>OFFSET</code> gets slow</td></tr>
+</table>
+</div>
+
+<pre><code>final class IndexOrderRequest extends FormRequest
+{
+    private const array SORTABLE = ['created_at', 'total_amount', 'status'];
+
+    public function rules(): array
+    {
+        return [
+            'perPage'   =&gt; ['integer', 'between:1,100'],
+            'sort'      =&gt; [Rule::in(self::SORTABLE)],
+            'direction' =&gt; [Rule::in(['asc', 'desc'])],
+            'status'    =&gt; [Rule::enum(OrderStatus::class)],
+            'from'      =&gt; ['date'],
+            'to'        =&gt; ['date', 'after_or_equal:from'],
+        ];
+    }
+
+    public function perPage(): int
+    {
+        return $this-&gt;integer('perPage', 20);
+    }
+}</code></pre>
+
+<ul>
+  <li><strong>Every list endpoint is paginated</strong>, with a maximum page size enforced by validation (100 is a good ceiling).</li>
+  <li><strong>Sort and filter fields are whitelisted.</strong> A client-provided column name passed to <code>orderBy()</code> or <code>where()</code> is an injection and information-disclosure bug.</li>
+  <li>Filtering logic lives in a Query class or model scopes — not in the controller. <code>spatie/laravel-query-builder</code> is an accepted alternative because its allow-lists are mandatory.</li>
+  <li>Default sort is deterministic: add the primary key as a tie-breaker, or cursor pagination will skip and repeat rows.</li>
+</ul>
+
+<h2 id="auth">18. Auth, policies and tenancy</h2>
+
+<h3>Authentication</h3>
+<div class="tablewrap">
+<table>
+<tr><th>Client</th><th>Use</th><th>Notes</th></tr>
+<tr><td>First-party SPA on the same top-level domain</td><td>Sanctum cookie (session) auth</td><td>CSRF-protected, HttpOnly cookie; configure <code>SANCTUM_STATEFUL_DOMAINS</code> precisely</td></tr>
+<tr><td>Mobile app, CLI, server-to-server</td><td>Sanctum personal access tokens</td><td>Set <code>sanctum.expiration</code>; use token abilities; prune with <code>sanctum:prune-expired</code></td></tr>
+<tr><td>Third parties logging in "with your app"</td><td>Passport (OAuth2 server)</td><td>Only when you are an identity provider</td></tr>
+<tr><td>Login, registration, 2FA, password reset backend</td><td>Fortify (headless) or a starter kit</td><td>Never hand-roll password reset or 2FA</td></tr>
+</table>
+</div>
+<ul>
+  <li>Never store API tokens in <code>localStorage</code> for a browser SPA — use cookie auth.</li>
+  <li>Regenerate the session on login (<code>$request-&gt;session()-&gt;regenerate()</code>) and invalidate it on logout.</li>
+  <li>Rate-limit login, token issue, password reset and OTP by <em>both</em> account and IP (<code>RateLimiter::for('login', …)</code>).</li>
+  <li>Enforce 2FA for staff / admin accounts. Revoke all tokens on password change.</li>
+</ul>
+
+<h3>Authorization</h3>
+<ul>
+  <li><strong>Every model exposed through the API has a Policy.</strong> Every controller method authorizes exactly once (<a href="#controller">§12</a>).</li>
+  <li>Policies answer "may this user do this to this record" — ownership, tenancy, role and state. Role libraries
+      (<code>spatie/laravel-permission</code>) feed policies; they do not replace them.</li>
+  <li>Super-admin bypass lives in one <code>Gate::before()</code> that returns <code>true</code> or <code>null</code> — never <code>false</code>, which would block every other check.</li>
+  <li>Return <code>Response::denyAsNotFound()</code> for records the user must not know exist (other tenants' data).</li>
+</ul>
+
+<h3>Tenant / owner isolation</h3>
+<pre><code>trait BelongsToTenant
+{
+    protected static function bootBelongsToTenant(): void
+    {
+        static::addGlobalScope(new TenantScope);
+
+        static::creating(function (Model $model): void {
+            $model-&gt;tenant_id ??= app(TenantContext::class)-&gt;id();
+        });
+    }
+}
+
+// TenantContext is registered with $this-&gt;app-&gt;scoped(...) — reset on every request and every Octane tick</code></pre>
+<ul>
+  <li>The tenant comes from the authenticated user (or a verified domain/header resolved in middleware) — <span class="tag t-bad">MUST NOT</span> come from the request body.</li>
+  <li>Every tenant-owned model uses the trait, so no query can forget the filter. <code>withoutGlobalScope(TenantScope::class)</code> is grep-able and needs a reviewer's sign-off.</li>
+  <li>Put the tenant id into <code>Context</code> — Laravel carries Context into queued jobs, so workers run in the right tenant automatically.</li>
+  <li>Cache keys, storage paths and broadcast channels include the tenant id.</li>
+  <li>For strict isolation requirements, consider database-per-tenant (<code>stancl/tenancy</code>) — decide before launch, it is expensive to change later.</li>
+</ul>
+
+<h2 id="config">19. Configuration &amp; environment variables</h2>
+
+<div class="callout bad">
+  <span class="lbl">Never</span>
+  <p><strong><code>env()</code> is called only inside <code>config/*.php</code>.</strong> After <code>php artisan config:cache</code> the <code>.env</code> file is
+  no longer loaded, so <code>env()</code> anywhere else returns <code>null</code> in production. Application code reads <code>config('…')</code> — or better,
+  a typed value injected into the class.</p>
+</div>
+
+<ul>
+  <li>Every variable the app reads is in <code>.env.example</code> with a safe placeholder, added in the same commit that introduces it.</li>
+  <li>Group third-party credentials in <code>config/services.php</code>; give each domain its own config file when it has more than a couple of settings.</li>
+  <li><strong>Fail at boot on missing critical config</strong> — a check in a service provider (or a deploy-step command) that throws if, say, the payment secret is empty.</li>
+  <li>Secrets come from the platform secret store (AWS Secrets Manager, Vault, Kubernetes secrets) or <code>php artisan env:encrypt</code> — never committed, never in Docker images.</li>
+  <li>Rotate <code>APP_KEY</code> with <code>APP_PREVIOUS_KEYS</code> so existing encrypted data and sessions stay readable during rotation.</li>
+  <li>Production: <code>APP_ENV=production</code>, <code>APP_DEBUG=false</code>, <code>LOG_LEVEL=info</code> or higher, <code>SESSION_SECURE_COOKIE=true</code>.</li>
+  <li>Feature flags use Laravel Pennant, not ad-hoc <code>config('features.x')</code> booleans scattered through code.</li>
+</ul>
+
+<h2 id="logging">20. Logging, monitoring &amp; audit trail</h2>
+
+<ul>
+  <li><strong>Structured JSON logs to <code>stderr</code></strong> in containers (Monolog <code>JsonFormatter</code> on the <code>stderr</code> channel). Files on a container disk are lost on restart.</li>
+  <li>Assign a request id in middleware and add it with <code>Context::add('request_id', $id)</code>. Context data is attached to every log line and propagates into queued jobs.</li>
+  <li>Log events, not prose: <code>Log::info('order.placed', ['order_id' =&gt; $order-&gt;id])</code>. Use levels honestly — <code>error</code> means someone should act.</li>
+  <li><span class="tag t-bad">MUST NOT</span> log passwords, tokens, card data, full request bodies or personal data. Mark sensitive arguments with
+      <code>#[\SensitiveParameter]</code> so they are redacted from stack traces.</li>
+  <li><strong>Error tracking</strong> (Laravel Nightwatch, Sentry, Flare or Bugsnag) in every non-local environment, with release and user id attached.</li>
+  <li><strong>Laravel Pulse</strong> in production for slow queries, slow requests, slow jobs and cache hit rates. <strong>Telescope</strong> is local/staging only — in production it is a performance cost and a data-exposure risk.</li>
+  <li>Gate every dashboard (<code>viewHorizon</code>, <code>viewPulse</code>, <code>viewTelescope</code>) to staff accounts. An open Horizon dashboard leaks job payloads.</li>
+  <li><strong>Audit trail:</strong> state changes on important models write an audit record (who, what, before, after, when, request id) — through an observer or
+      <code>spatie/laravel-activitylog</code>. Write it on the queue so auditing never slows or fails the request.</li>
+  <li>Locally, use <code>php artisan pail</code> to tail logs — not <code>dd()</code> left in code.</li>
+</ul>
+
+<h2 id="docs">21. API documentation</h2>
+
+<ul>
+  <li>Generate OpenAPI from the code: <strong>Scramble</strong> (<code>dedoc/scramble</code>) infers it from Form Requests, Resources and return types with no annotations;
+      <strong>Scribe</strong> is the alternative when you need richer hand-written examples.</li>
+  <li>Because docs come from Form Requests and Resources, <strong>typing them properly is the documentation</strong> — another reason never to return raw arrays.</li>
+  <li>Document error responses and their <code>code</code> values, not just the happy path.</li>
+  <li>Export the spec in CI and fail the build on an unreviewed breaking change (removed field, new required field) in a released version.</li>
+  <li>Docs UI is public only for public APIs; otherwise gate it like any internal dashboard.</li>
+</ul>
+
+<h2 id="jobs">22. Queues, jobs &amp; scheduling</h2>
+
+<pre><code>final class ChargeOrderPayment implements ShouldQueue, ShouldBeUnique
+{
+    use Queueable;
+
+    public int $tries = 5;
+    public int $timeout = 30;                 // MUST be shorter than the connection's retry_after
+    public bool $deleteWhenMissingModels = true;
+
+    public function __construct(public readonly Order $order)
+    {
+        $this-&gt;onQueue('payments');
+    }
+
+    public function uniqueId(): string { return $this-&gt;order-&gt;id; }
+
+    /** @return list&lt;int&gt; */
+    public function backoff(): array { return [10, 60, 300]; }
+
+    public function middleware(): array
+    {
+        return [new ThrottlesExceptions(maxAttempts: 3, decaySeconds: 120)];
+    }
+
+    public function handle(ChargePaymentAction $charge): void
+    {
+        $charge-&gt;handle($this-&gt;order);        // idempotent — safe to run twice
+    }
+
+    public function failed(Throwable $e): void
+    {
+        MarkPaymentFailed::dispatch($this-&gt;order, $e-&gt;getMessage());
+    }
+}</code></pre>
+
+<h4>Rules</h4>
+<ul>
+  <li><strong>Anything slower than ~100 ms or touching a third party goes on the queue</strong>: mail, notifications, webhooks, PDFs, imports, search indexing.</li>
+  <li><strong>Every job is idempotent.</strong> Queues deliver <em>at least once</em>. Use idempotency keys for payments, <code>ShouldBeUnique</code> and
+      <code>WithoutOverlapping</code> for duplicates, and check state before acting.</li>
+  <li><code>$timeout</code> &lt; <code>retry_after</code> in <code>config/queue.php</code>. If not, a slow job is released and runs twice in parallel.</li>
+  <li>Jobs carry ids or models (re-fetched by <code>SerializesModels</code>), never large arrays, files or closures over request state.</li>
+  <li>Jobs are thin: they call an Action. Business logic in a job cannot be reused from HTTP.</li>
+  <li>Dispatch after commit (<code>'after_commit' =&gt; true</code> on the connection), so a worker never picks up a record that does not exist yet.</li>
+  <li><strong>Named queues by priority and nature</strong> (<code>payments</code>, <code>default</code>, <code>notifications</code>, <code>imports</code>), each with its own Horizon supervisor, so a
+      million-row import never delays a password-reset email.</li>
+  <li>Use <code>Bus::batch()</code> for fan-out with progress, <code>Bus::chain()</code> for ordered steps, <code>RateLimited</code> middleware for third-party quotas.</li>
+  <li>Failed jobs are monitored and alerted, not just stored. Restart workers on every deploy (<code>horizon:terminate</code>).</li>
+</ul>
+
+<h4>Scheduling</h4>
+<pre><code>// routes/console.php
+Schedule::command('orders:prune-abandoned')-&gt;hourly()-&gt;onOneServer()-&gt;withoutOverlapping();
+Schedule::command('model:prune')-&gt;daily()-&gt;onOneServer();
+Schedule::job(new RebuildSearchIndex)-&gt;dailyAt('02:30')-&gt;onOneServer();</code></pre>
+<ul>
+  <li>Every scheduled task on a multi-server setup uses <code>onOneServer()</code> (requires a shared Redis / database cache) and <code>withoutOverlapping()</code>.</li>
+  <li>Scheduled entries only <em>dispatch</em> work. Anything longer than a few seconds runs as a queued job.</li>
+  <li>All times are UTC (<code>APP_TIMEZONE=UTC</code>); convert only for display.</li>
+</ul>
+
+<h2 id="events">23. Events &amp; observers</h2>
+
+<ul>
+  <li><strong>Events decouple domains.</strong> Order does not call Notification, Loyalty and Analytics — it dispatches <code>OrderPlaced</code> and each domain listens.</li>
+  <li>Events are named in the past tense and carry the minimum: the model or its id. Listeners re-read what they need.</li>
+  <li>Listeners that do I/O implement <code>ShouldQueue</code>. Events dispatched inside a transaction implement <code>ShouldDispatchAfterCommit</code>.</li>
+  <li><strong>Core business steps stay explicit in the Action.</strong> If the order is invalid without stock being reserved, reserve it in the Action — not in a
+      listener someone can't see. Events are for consequences, not for the use case itself.</li>
+  <li>Observers (<code>#[ObservedBy]</code>) are for persistence-level concerns: audit records, cache invalidation, search indexing. Not for sending emails.</li>
+  <li>On Layout A, register listeners in the domain service provider (or point event discovery at the domain folders) — and run <code>php artisan event:cache</code> in production.</li>
+  <li>Remember: query-builder <code>update()</code>/<code>delete()</code>, <code>insert()</code> and <code>upsert()</code> fire <strong>no model events</strong>.</li>
+</ul>
+
+<h2 id="cache">24. Caching</h2>
+
+<pre><code>// read-through with stale-while-revalidate: serve stale for up to 10 min while refreshing in the background
+$categories = Cache::flexible("tenant:{$tenantId}:catalog:categories:v2", [300, 600], fn () =&gt;
+    CategoryResource::collection(Category::query()-&gt;active()-&gt;orderBy('position')-&gt;get())-&gt;resolve()
+);
+
+// stampede protection for an expensive rebuild
+Cache::lock("report:{$reportId}:build", 120)-&gt;block(10, fn () =&gt; $this-&gt;buildReport($reportId));
+
+// per-request memoisation — no cache round trip at all
+$settings = once(fn () =&gt; TenantSettings::for($tenantId));</code></pre>
+
+<ul>
+  <li><strong>Fix the query before adding a cache.</strong> Most "we need caching" tickets are a missing index or an N+1.</li>
+  <li>Cache what is read often and changes rarely: reference data, permissions, settings, expensive aggregates. Always set a TTL.</li>
+  <li><strong>Every cache has an invalidation strategy</strong> written next to it — an observer or the Action that writes the data. A cache without one is a bug with a delay.</li>
+  <li>Key format: <code>{tenant}:{domain}:{entity}:{id}:v{n}</code>. Bump the version suffix when the cached shape changes instead of flushing everything.</li>
+  <li><span class="tag t-bad">MUST NOT</span> cache user- or tenant-specific data under a shared key. This is the most common cross-tenant data leak.</li>
+  <li>Never <code>Cache::flush()</code> in application code — on a shared Redis it wipes sessions, locks and rate limits too.</li>
+  <li>Cache tags only work on Redis/Memcached drivers. Don't build on them if any environment uses the file or database driver.</li>
+  <li>Use HTTP caching (<code>Cache-Control</code>, ETags via the <code>cache.headers</code> middleware) and a CDN for public, cacheable responses before reaching for application cache.</li>
+</ul>
+
+<h2 id="realtime">25. Realtime (Laravel Reverb)</h2>
+
+<ul>
+  <li>Use <strong>Reverb</strong> (first-party WebSocket server) with Laravel Echo on the client. Broadcasting is just events implementing <code>ShouldBroadcast</code>.</li>
+  <li><strong>Private or presence channels only</strong> for user data, authorized in <code>routes/channels.php</code> through the same Policies as HTTP:
+      <pre><code>Broadcast::channel('tenants.{tenantId}.orders.{order}', fn (User $user, string $tenantId, Order $order) =&gt;
+    $user-&gt;tenant_id === $tenantId &amp;&amp; $user-&gt;can('view', $order));</code></pre></li>
+  <li>Name events explicitly with <code>broadcastAs()</code> (<code>order.updated</code>) and send a minimal payload with <code>broadcastWith()</code> — through a Resource, never <code>$this-&gt;toArray()</code>.</li>
+  <li><code>ShouldBroadcast</code> is queued; use <code>ShouldBroadcastNow</code> only for latency-critical tiny payloads.</li>
+  <li>Use <code>-&gt;toOthers()</code> so the sender does not receive its own update.</li>
+  <li>Scale Reverb horizontally with Redis (<code>REVERB_SCALING_ENABLED=true</code>) behind a load balancer that supports WebSocket upgrades. Raise the OS open-file limit on Reverb hosts.</li>
+  <li>Broadcasts are notifications, not the source of truth. Clients refetch over HTTP after reconnecting.</li>
+</ul>
+
+<h2 id="security">26. Security checklist</h2>
+
+<ol>
+  <li><strong>Validate all input with Form Requests</strong> and use only validated data; restrict array keys with <code>array:a,b</code>.</li>
+  <li><strong>Explicit <code>$fillable</code></strong> on every model; never <code>unguard()</code>; never <code>$request-&gt;all()</code> into <code>create()</code>/<code>update()</code>.</li>
+  <li><strong>Bindings for all raw SQL</strong> (<code>whereRaw</code>, <code>selectRaw</code>, <code>DB::select</code>). Whitelist any column or direction that comes from input.</li>
+  <li><strong>Authorization on every endpoint</strong> through Policies; scoped route bindings; tenant global scope on every tenant-owned model.</li>
+  <li><strong>Escape output.</strong> Blade <code>{{ }}</code> only; <code>{!! !!}</code> requires sanitised HTML (e.g. HTML Purifier) and a reviewer's sign-off.</li>
+  <li><strong>CSRF</strong> stays on for all session-authenticated routes. Exclusions (webhooks) are listed explicitly and verified by signature instead.</li>
+  <li><strong>Rate limiting</strong> with named limiters for login, password reset, OTP, registration, search and every expensive endpoint.</li>
+  <li><strong>CORS allow-list</strong> in <code>config/cors.php</code> — never <code>'*'</code> together with <code>supports_credentials</code>.</li>
+  <li><strong>Passwords</strong> use the <code>hashed</code> cast (bcrypt/argon2id), <code>Password::defaults()</code> with <code>uncompromised()</code>. Never store or log plain text.</li>
+  <li><strong>Sensitive columns encrypted at rest</strong> with the <code>encrypted</code> cast (national ids, tokens for third parties, notes containing PII).</li>
+  <li><strong>File uploads:</strong> validate with <code>File::types([...])-&gt;max(...)</code>, store on a private disk with generated names (<code>store()</code>, never <code>getClientOriginalName()</code>),
+      serve via temporary signed URLs, never from <code>public/</code> when private.</li>
+  <li><strong>Signed URLs</strong> (<code>URL::temporarySignedRoute</code>) for email links, downloads and unsubscribe — with the <code>signed</code> middleware.</li>
+  <li><strong>Session cookies</strong>: <code>secure</code>, <code>http_only</code>, <code>same_site=lax</code> (or <code>strict</code>); regenerate on login and privilege change.</li>
+  <li><strong>Webhooks</strong> verified by signature and timestamp before reading the payload; processed idempotently on the queue.</li>
+  <li><strong>SSRF:</strong> never call <code>Http::get()</code> on a user-supplied URL without an allow-list of hosts and blocking private IP ranges.</li>
+  <li><strong>Security headers</strong> (<a href="#middleware">§15</a>), HTTPS everywhere, HSTS, correct <code>trustProxies</code> so the real client IP drives rate limits.</li>
+  <li><strong>No debug surface in production:</strong> <code>APP_DEBUG=false</code>; Telescope, Debugbar and Ignition dev tools not installed (<code>require-dev</code> + <code>--no-dev</code>).</li>
+  <li><strong>Dependencies:</strong> <code>composer audit</code> and <code>npm audit</code> in CI, high severity blocks the merge; Dependabot/Renovate enabled; Laravel patch releases applied promptly.</li>
+  <li><strong>Least privilege:</strong> the app's DB user cannot <code>DROP</code>; migrations run with a separate user; cloud keys scoped per bucket/queue.</li>
+  <li><strong>Web root is <code>public/</code> only.</strong> <code>.env</code>, <code>storage/</code> and <code>vendor/</code> are never reachable over HTTP.</li>
+</ol>
+
+<h2 id="perf">27. Performance</h2>
+
+<div class="tablewrap">
+<table>
+<tr><th>Area</th><th>Rule</th></tr>
+<tr><td>Framework caches</td><td><code>php artisan optimize</code> on every deploy (config, routes, events, views). Never run <code>config:cache</code> locally.</td></tr>
+<tr><td>Autoloader</td><td><code>composer install --no-dev --optimize-autoloader --classmap-authoritative</code></td></tr>
+<tr><td>OPcache</td><td>Enabled; <code>opcache.validate_timestamps=0</code> in production (reload PHP-FPM on deploy); <code>memory_consumption</code> ≥ 256 MB; enough <code>max_accelerated_files</code> for <code>vendor/</code>.</td></tr>
+<tr><td>Queries</td><td>Strict mode, eager loading, selected columns, composite indexes, <code>explain()</code> on every new hot query. Pulse "slow queries" reviewed weekly.</td></tr>
+<tr><td>Request path</td><td>Move everything non-essential to the queue or <code>defer()</code> (runs after the response is sent).</td></tr>
+<tr><td>Parallel I/O</td><td><code>Http::pool()</code> for concurrent outbound calls; <code>Concurrency::run()</code> for independent heavy tasks.</td></tr>
+<tr><td>Outbound HTTP</td><td>Every <code>Http::</code> call sets <code>-&gt;timeout()</code> and <code>-&gt;connectTimeout()</code>, with <code>-&gt;retry()</code> only for idempotent requests. One slow vendor must not exhaust your workers.</td></tr>
+<tr><td>Cache / session / queue drivers</td><td>Redis in production — never <code>file</code> or <code>database</code> for cache and sessions at scale.</td></tr>
+<tr><td>Payload size</td><td>Paginate, use sparse Resources, enable gzip/brotli at the web server, serve assets from a CDN.</td></tr>
+<tr><td>Long-lived app server</td><td>Octane (FrankenPHP or Swoole) removes the per-request boot cost — typically several times higher throughput — once the code is state-safe (<a href="#scale">§28</a>).</td></tr>
+<tr><td>Measure</td><td>Load-test critical endpoints (k6, Gatling) before launch and after big changes. "It feels faster" is not a result.</td></tr>
+</table>
+</div>
+
+<h2 id="scale">28. Scaling &amp; deployment</h2>
+
+<div class="flow">
+<pre>                   CDN / WAF
+                       │
+                 Load balancer  (TLS, health check → /up)
+          ┌────────────┼────────────┐
+       web node     web node     web node        stateless: Nginx + PHP-FPM, or Octane
+          └────────────┼────────────┘
+     ┌─────────────┬───┴──────────┬───────────────┬──────────────┐
+  Primary DB    Read replicas   Redis (cache,    Redis (queues)   Object storage (S3)
+  + PgBouncer /                 sessions, locks)  + Horizon        files, exports
+  ProxySQL                                        workers ×N
+                                                       │
+                                              Reverb nodes (via Redis pub/sub)</pre>
+</div>
+
+<ul>
+  <li><strong>Stateless web nodes.</strong> Sessions, cache and locks in Redis; files on S3-compatible storage through <code>Storage::disk()</code> — never the local disk on more than one node.</li>
+  <li><strong>Separate Redis for cache and queues</strong> (or at least separate databases with different eviction policies). An <code>allkeys-lru</code> cache evicting queued jobs loses work silently.</li>
+  <li><strong>Scale workers independently</strong> of web nodes; Horizon <code>autoScalingStrategy</code> per queue; long jobs on dedicated workers.</li>
+  <li><strong>Database:</strong> connection pooling, read replicas for reporting and heavy reads, and a plan for the largest tables (partitioning, archiving with <code>Prunable</code>).</li>
+  <li><strong>Octane rules</strong> — the app stays in memory between requests, so:
+    <ul>
+      <li>No static properties or singletons holding request, user or tenant data. Use <code>scoped()</code> bindings.</li>
+      <li>Do not inject <code>Request</code>, the config repository or the container into singletons' constructors — resolve per call.</li>
+      <li>Run with <code>--max-requests</code> so slow leaks are recycled; watch worker memory in monitoring.</li>
+    </ul></li>
+  <li><strong>Zero-downtime deploy pipeline</strong> (Laravel Cloud, Forge + Envoyer, Vapor, or Kubernetes):
+    <ol>
+      <li><code>composer install --no-dev -o</code> · <code>npm ci &amp;&amp; npm run build</code></li>
+      <li><code>php artisan migrate --force</code> — backwards-compatible (expand) migrations only</li>
+      <li><code>php artisan optimize</code></li>
+      <li>Atomic symlink switch / rolling container replace; reload PHP-FPM or <code>octane:reload</code></li>
+      <li><code>php artisan horizon:terminate</code> (or <code>queue:restart</code>) so workers load the new code</li>
+      <li>Health check <code>/up</code> must pass before traffic shifts; automatic rollback if it does not</li>
+    </ol></li>
+  <li>Containers: one process type per container (web, worker, scheduler, reverb), same image, different command. Exactly <strong>one</strong> scheduler instance.</li>
+  <li>Size PHP-FPM <code>pm.max_children</code> from measured memory per worker, not from defaults.</li>
+</ul>
+
+<h2 id="tests">29. Testing</h2>
+
+<div class="tablewrap">
+<table>
+<tr><th>Type</th><th>What it covers</th><th>You fake</th><th>You assert</th></tr>
+<tr><td>Feature (HTTP)</td><td>Route → middleware → Form Request → controller → Action → DB → Resource</td><td>external HTTP, mail, queues where needed</td><td>status, JSON shape (<code>assertJsonPath</code>), database state, 401/403/404/422 paths</td></tr>
+<tr><td>Action / unit</td><td>A use case or domain service in isolation</td><td>third-party gateways (bound interfaces)</td><td>results, thrown business exceptions, dispatched events/jobs</td></tr>
+<tr><td>Policy</td><td>Every ability for owner, other user, other tenant, admin</td><td>nothing</td><td>allow / deny matrix</td></tr>
+<tr><td>Architecture</td><td>Layer and domain boundaries</td><td>nothing</td><td>dependency rules (below)</td></tr>
+<tr><td>Browser (Pest)</td><td>Critical user journeys in full-stack apps</td><td>third parties</td><td>what the user sees</td></tr>
+</table>
+</div>
+
+<pre><code>// tests/Feature/Order/CreateOrderTest.php
+it('creates an order and reserves stock', function () {
+    Event::fake([OrderPlaced::class]);
+    $user = User::factory()-&gt;create();
+    $product = Product::factory()-&gt;inStock(10)-&gt;for($user-&gt;tenant)-&gt;create();
+
+    $this-&gt;actingAs($user)
+        -&gt;postJson(route('v1.orders.store'), [
+            'items' =&gt; [['productId' =&gt; $product-&gt;id, 'quantity' =&gt; 2]],
+            'shippingMethod' =&gt; 'standard',
+        ])
+        -&gt;assertCreated()
+        -&gt;assertJsonPath('data.status', 'awaiting_payment');
+
+    expect($product-&gt;fresh()-&gt;stock)-&gt;toBe(8);
+    Event::assertDispatched(OrderPlaced::class);
+});
+
+it('returns 404 for an order belonging to another tenant', function () { /* … */ });
+
+// tests/Arch/ArchTest.php
+arch()-&gt;preset()-&gt;php();
+arch()-&gt;preset()-&gt;security();
+arch()-&gt;preset()-&gt;laravel();
+
+arch('controllers never touch the database directly')
+    -&gt;expect('App\Domains\*\Http\Controllers')
+    -&gt;not-&gt;toUse(['Illuminate\Support\Facades\DB', 'Illuminate\Database\Eloquent\Builder']);
+
+arch('actions are final and readonly')
+    -&gt;expect('App\Domains\*\Actions')-&gt;toBeFinal()-&gt;toBeReadonly();
+
+arch('no debugging leftovers')-&gt;expect(['dd', 'dump', 'ray', 'var_dump'])-&gt;not-&gt;toBeUsed();</code></pre>
+
+<ul>
+  <li><strong>Tests run against the same database engine as production</strong> (MySQL/PostgreSQL in a CI container) with <code>LazilyRefreshDatabase</code>. SQLite hides real bugs: JSON, collation, FK and locking differences.</li>
+  <li><strong>No real third-party calls, ever:</strong> <code>Http::preventStrayRequests()</code> in the base test case, plus <code>Http::fake()</code>, <code>Mail::fake()</code>, <code>Queue::fake()</code>, <code>Storage::fake()</code>.</li>
+  <li>Fake <em>specific</em> events (<code>Event::fake([OrderPlaced::class])</code>) — faking all events silently disables model events and observers.</li>
+  <li>Factories with meaningful states (<code>-&gt;paid()</code>, <code>-&gt;inStock(10)</code>) — never hand-built arrays of attributes in tests.</li>
+  <li>Cover the unhappy paths: unauthenticated, forbidden, other tenant, not found, invalid input, business conflict. Happy-path-only suites give false confidence.</li>
+  <li>Test names describe behaviour: <em>"returns 409 when the order has already shipped"</em>.</li>
+  <li>CI runs <code>pest --parallel --coverage --min=80</code>; use <code>--mutate</code> on critical domains (billing, auth) to prove tests actually catch bugs.</li>
+  <li>Every bug fix ships with a test that fails before the fix and passes after it. Source and test change in the same commit.</li>
+</ul>
+
+<h2 id="format">30. Code quality &amp; tooling</h2>
+
+<div class="tablewrap">
+<table>
+<tr><th>Tool</th><th>Purpose</th><th>CI gate</th></tr>
+<tr><td><strong>Laravel Pint</strong></td><td>Formatting (committed <code>pint.json</code>, <code>laravel</code> preset)</td><td><code>pint --test</code></td></tr>
+<tr><td><strong>Larastan (PHPStan)</strong></td><td>Static analysis with Laravel awareness</td><td>Level 8+ on new code; baseline only shrinks</td></tr>
+<tr><td><strong>Rector</strong> (+ rector-laravel)</td><td>Automated upgrades and refactors</td><td><code>rector --dry-run</code></td></tr>
+<tr><td><strong>Pest</strong></td><td>Tests, arch tests, type coverage</td><td><code>pest --parallel --coverage --min=80</code></td></tr>
+<tr><td><strong>composer audit</strong></td><td>Known-vulnerable dependencies</td><td>High severity blocks merge</td></tr>
+</table>
+</div>
+
+<ul>
+  <li>Every PHP file starts with <code>declare(strict_types=1);</code>.</li>
+  <li><strong>Classes are <code>final</code> by default</strong>; DTOs and Actions <code>readonly</code>. Inheritance is a deliberate decision, not a default.</li>
+  <li>Native types on every property, parameter and return; PHPDoc only for what PHP cannot express (generics: <code>Collection&lt;int, Order&gt;</code>, array shapes).</li>
+  <li>Constructor property promotion and named arguments for anything with more than two parameters.</li>
+  <li>Guard clauses over nested conditionals — return early, keep the happy path at the left margin. <code>match</code> over <code>switch</code>.</li>
+  <li>Facades or injection — both are fine and testable in Laravel; be consistent within a layer. Inject in Actions and services, facades acceptable in controllers and providers.</li>
+  <li>No unused imports, variables or commented-out code. Git remembers deleted code; the file should not.</li>
+  <li><strong>Comment the why, not the what.</strong> <code>// lock the row: two checkouts can race for the last unit</code> saves the next reader ten minutes.</li>
+  <li>Never reformat unrelated lines in a feature PR — it buries the real change.</li>
+  <li>Upgrade Laravel every major release within a quarter (Laravel Shift or Rector). Falling two majors behind turns an afternoon into a project.</li>
+</ul>
+
+<h2 id="feature">31. Building a feature — the order of work</h2>
+
+<ol>
+  <li><strong>Migration, model, factory</strong> — schema, indexes, foreign keys, casts, relations, soft delete decision.</li>
+  <li><strong>Enums, DTOs and exceptions</strong> — the vocabulary of the use case.</li>
+  <li><strong>Policy</strong> — who may do what; tests for the allow/deny matrix.</li>
+  <li><strong>Form Request</strong> — authorize, rules, <code>toData()</code>.</li>
+  <li><strong>Action</strong> — business rules, transaction, locking, events after commit.</li>
+  <li><strong>API Resource</strong> — the public shape, allow-listed.</li>
+  <li><strong>Controller and routes</strong> — thin, named, versioned, in the right audience group.</li>
+  <li><strong>Side effects</strong> — listeners, jobs, notifications, broadcasts, all queued and idempotent.</li>
+  <li><strong>Caching</strong> — only if measured, with its invalidation written in the same PR.</li>
+  <li><strong>Tests</strong> — feature tests including unhappy paths, Action tests, arch tests still green.</li>
+  <li><strong>Docs and observability</strong> — the generated OpenAPI looks right; significant events logged; audit records written.</li>
+  <li><strong>Self-review</strong> against section 32, run Pint, Larastan and Pest locally, then request a review.</li>
+</ol>
+
+<h2 id="review">32. Review checklist — common mistakes</h2>
+
+<div class="tablewrap">
+<table>
+<tr><th>Mistake</th><th>Do this instead</th></tr>
+<tr><td><code>$request-&gt;all()</code> passed to <code>create()</code> / <code>update()</code></td><td><code>validated()</code> or a DTO from <code>toData()</code></td></tr>
+<tr><td>Inline <code>$request-&gt;validate()</code> in a controller</td><td>a dedicated Form Request</td></tr>
+<tr><td><code>'items' =&gt; 'array'</code> with no key restriction</td><td><code>'array:productId,quantity'</code> so unknown keys fail</td></tr>
+<tr><td>Query or <code>DB::</code> call inside a controller</td><td>move it into an Action or Query class</td></tr>
+<tr><td>Business rule inside a controller, model or listener</td><td>move it into the Action, where it is reusable and tested</td></tr>
+<tr><td>Controller method without authorization</td><td>Form Request <code>authorize()</code> or <code>Gate::authorize()</code> — exactly once</td></tr>
+<tr><td>Returning a model or <code>response()-&gt;json($model)</code></td><td>an API Resource</td></tr>
+<tr><td>Lazy-loaded relation inside a Resource or loop</td><td><code>with()</code> in the query, <code>whenLoaded()</code> in the Resource</td></tr>
+<tr><td><code>Model::all()</code> or unbounded <code>get()</code></td><td>paginate, or <code>chunkById()</code> / <code>lazyById()</code> for batch work</td></tr>
+<tr><td><code>$guarded = []</code></td><td>explicit <code>$fillable</code></td></tr>
+<tr><td>Magic status strings</td><td>backed enum with an enum cast</td></tr>
+<tr><td>Money stored as float</td><td>integer minor units or <code>decimal</code>, with a Money cast</td></tr>
+<tr><td>Two dependent writes without a transaction</td><td><code>DB::transaction()</code> in the Action</td></tr>
+<tr><td>Read-modify-write on stock / balances without a lock</td><td><code>lockForUpdate()</code> inside the transaction, or atomic <code>increment()</code></td></tr>
+<tr><td>Mail, job or broadcast dispatched inside a transaction</td><td>after commit — <code>ShouldDispatchAfterCommit</code> / <code>afterCommit()</code></td></tr>
+<tr><td>Client-controlled sort column or filter field</td><td>whitelist with <code>Rule::in()</code></td></tr>
+<tr><td>Raw SQL with interpolated variables</td><td>bindings; whitelist identifiers</td></tr>
+<tr><td>Tenant or user id read from the request body</td><td>from the authenticated user / tenant context</td></tr>
+<tr><td><code>withoutGlobalScope(TenantScope::class)</code> without justification</td><td>remove it, or document why and get sign-off</td></tr>
+<tr><td>Shared cache key for per-user or per-tenant data</td><td>include tenant/user in the key</td></tr>
+<tr><td><code>env()</code> outside <code>config/</code></td><td><code>config()</code> or injected configuration</td></tr>
+<tr><td>New env var missing from <code>.env.example</code></td><td>add it with a placeholder in the same commit</td></tr>
+<tr><td>Static property or singleton holding request data</td><td><code>scoped()</code> binding or <code>Context</code> — mandatory for Octane</td></tr>
+<tr><td>Non-idempotent job, or <code>$timeout</code> ≥ <code>retry_after</code></td><td>idempotency key / unique job; timeout below retry_after</td></tr>
+<tr><td>Outbound <code>Http::</code> call without a timeout</td><td><code>-&gt;timeout()</code> and <code>-&gt;connectTimeout()</code> on every call</td></tr>
+<tr><td>Uploaded file stored under its original name in <code>public/</code></td><td>private disk, generated name, signed temporary URL</td></tr>
+<tr><td><code>{!! $userInput !!}</code> in Blade</td><td><code>{{ }}</code>, or purified HTML with sign-off</td></tr>
+<tr><td><code>dd()</code>, <code>dump()</code>, <code>ray()</code> or <code>Log::debug</code> noise left in code</td><td>remove; arch test blocks it</td></tr>
+<tr><td>Secret, token or personal data in a log line</td><td>log identifiers only; <code>#[\SensitiveParameter]</code></td></tr>
+<tr><td>Edited an already-merged migration</td><td>a new migration</td></tr>
+<tr><td>Non-backwards-compatible migration in the same deploy as the code</td><td>expand → deploy → backfill → contract</td></tr>
+<tr><td>Tests against SQLite while production is MySQL/PostgreSQL</td><td>same engine in CI</td></tr>
+<tr><td>Source changed, test not updated</td><td>update the test in the same commit</td></tr>
+<tr><td>Classes in the layout the repository does not use</td><td>match the existing layout; converting is its own PR</td></tr>
+</table>
+</div>
+
+<hr>
+<p class="sub">When a rule does not fit your case, raise it before you deviate. A one-sentence answer now is cheaper than a rewrite later.</p>
+</main>
+</div>
+</body>
+</html>
